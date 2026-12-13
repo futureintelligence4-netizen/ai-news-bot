@@ -21,7 +21,14 @@ jobs:
           pip install edge-tts gTTS google-generativeai moviepy==1.0.3 requests python-dotenv feedparser pytz pillow imageio-ffmpeg google-api-python-client google-auth-oauthlib
           sudo apt-get update
           sudo apt-get install -y ffmpeg imagemagick fontconfig fonts-noto-core
-          sudo sed -i 's/rights="none"/rights="read|write"/g' /etc/ImageMagick-6/policy.xml
+          # Patch ImageMagick policy so moviepy/ImageMagick can read+write files.
+          # Policy path varies by ImageMagick major version (IM6 on Ubuntu <= 24.04,
+          # IM7 on ubuntu-latest since it moved to Ubuntu 26.04 in Nov 2026).
+          for p in /etc/ImageMagick-*/policy.xml; do
+            if [ -f "$p" ]; then
+              sudo sed -i 's/rights="none"/rights="read|write"/g' "$p"
+            fi
+          done
           
       - name: Run Bot
         env:
